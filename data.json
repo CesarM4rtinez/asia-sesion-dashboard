@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-12-03T05:50:27.904614+00:00",
+  "signals": [
+    {
+      "timestamp_utc": "2026-12-03T05:18:48.169720+00:00",
+      "candle_time": "2026-12-03T05:00:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 61708.5,
+      "signal": "BUY_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "execution": {
+        "action": "ROLLED",
+        "direction": "BUY",
+        "closed_deal_id": "00000000-786d-d2e4-043a-58240055311e",
+        "stop_level": 61498.219554688665,
+        "profit_level": 62129.06089062268,
+        "dealReference": "o_5258deb2-9f9d-4702-886d-b22683ecdd60"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-03T05:45:02.233354+00:00",
+      "candle_time": "2026-12-03T05:15:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 61616.0,
+      "signal": "BUY_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "execution": {
+        "action": "ROLLED",
+        "direction": "BUY",
+        "closed_deal_id": "00000000-786d-d3d6-043a-58240055311e",
+        "stop_level": 61408.686013760824,
+        "profit_level": 62030.627972478345,
+        "dealReference": "o_2314177a-4c39-4607-86ea-91741669cdf0"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-03T05:50:26.405338+00:00",
+      "candle_time": "2026-12-03T05:30:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 61613.5,
+      "signal": "BUY_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "news_risk": null,
+      "execution": {
+        "action": "ROLLED",
+        "direction": "BUY",
+        "closed_deal_id": "00000000-786d-f565-043a-58240055311e",
+        "stop_level": 61407.601298601134,
+        "profit_level": 62025.29740279774,
+        "dealReference": "o_edc937d7-6b06-46f8-9456-8a7fc8609494"
+      }
+    }
+  ]
+}
