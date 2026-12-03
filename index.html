@@ -283,7 +283,7 @@
           <dt>Pausado por noticia</dt>
           <dd>Hay un evento económico de alto impacto (como una decisión de tasas) muy cerca en el tiempo. El bot no abre ni cierra nada hasta que pase, porque el precio puede saltar justo en ese momento.</dd>
           <dt>Resultado</dt>
-          <dd>La ganancia o pérdida real que confirmó capital.com al cerrar esa posición. Es un dato de la cuenta demo, no una proyección ni un cálculo nuestro.</dd>
+          <dd>La ganancia o pérdida real que confirmó capital.com al cerrar esa posición, convertida a dólares con el tipo de cambio real del día de ese cierre. Es un dato de la cuenta demo, no una proyección ni un cálculo nuestro.</dd>
           <dt>EPIC</dt>
           <dd>El código interno con el que capital.com identifica cada instrumento (por ejemplo, J225 para el índice Japan 225).</dd>
         </dl>
@@ -357,9 +357,15 @@
   }
   function formatProfit(result) {
     if (!result) return { text: "—", cls: "off" };
-    const sign = result.profit >= 0 ? "+" : "";
-    const currency = result.currency ? ` ${result.currency}` : "";
-    return { text: `${sign}${fmtNum(result.profit)}${currency}`, cls: result.profit >= 0 ? "buy" : "sell" };
+    // El panel siempre muestra dolares. profit_usd lo calcula el bot
+    // con el tipo de cambio real del dia del cierre (ver src/fx.py);
+    // si por algo no se pudo convertir esa operacion puntual, se
+    // avisa en vez de mostrar un monto en otra moneda sin aclararlo.
+    if (result.profit_usd == null) {
+      return { text: `sin convertir (${fmtNum(result.profit)} ${result.currency || "?"})`, cls: "off" };
+    }
+    const sign = result.profit_usd >= 0 ? "+" : "";
+    return { text: `${sign}$${fmtNum(result.profit_usd)}`, cls: result.profit_usd >= 0 ? "buy" : "sell" };
   }
   function formatTime(iso) {
     if (!iso) return "—";
@@ -510,11 +516,22 @@
       pnlEl.textContent = "—";
       pnlSubEl.textContent = "Todavía no hay cierres confirmados";
     } else {
-      const total = closedTrades.reduce((sum, r) => sum + r.profit, 0);
-      const currency = closedTrades[closedTrades.length - 1].currency || "";
-      const sign = total >= 0 ? "+" : "";
-      pnlEl.innerHTML = `<span class="pill ${total >= 0 ? "buy" : "sell"}">${sign}${fmtNum(total)} ${currency}</span>`;
-      pnlSubEl.textContent = `sobre ${closedTrades.length} cierres · cuenta demo`;
+      // Siempre en dolares, convertidos con el tipo de cambio real del
+      // dia de cada cierre (ver src/fx.py). Un cierre que no se pudo
+      // convertir queda fuera de la suma, no se fuerza a dolares.
+      const convertible = closedTrades.filter((r) => r.profit_usd != null);
+      const unconverted = closedTrades.length - convertible.length;
+      if (convertible.length === 0) {
+        pnlEl.textContent = "—";
+        pnlSubEl.textContent = "Sin conversión a dólares disponible todavía";
+      } else {
+        const total = convertible.reduce((sum, r) => sum + r.profit_usd, 0);
+        const sign = total >= 0 ? "+" : "";
+        pnlEl.innerHTML = `<span class="pill ${total >= 0 ? "buy" : "sell"}">${sign}$${fmtNum(total)}</span>`;
+        pnlSubEl.textContent = unconverted > 0
+          ? `sobre ${convertible.length} cierres (${unconverted} sin convertir) · cuenta demo`
+          : `sobre ${convertible.length} cierres · cuenta demo`;
+      }
     }
   }
 

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T06:34:06.614227+00:00",
+  "generated_at_utc": "2026-12-03T06:42:55.675585+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T05:18:48.169720+00:00",
@@ -70,7 +70,8 @@
           "close_level": 61483.5,
           "profit": -9100.0,
           "currency": null,
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "profit_usd": null
         },
         "stop_level": 61343.8262070785,
         "profit_level": 61950.347585842996,
@@ -94,7 +95,8 @@
           "close_level": 61433.5,
           "profit": -4200.0,
           "currency": "JPY",
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "profit_usd": -26.09117000260912
         },
         "stop_level": 61343.8262070785,
         "profit_level": 61950.347585842996,
@@ -118,7 +120,8 @@
           "close_level": 61466.0,
           "profit": 1575.0,
           "currency": "JPY",
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "profit_usd": 9.78418875097842
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -142,7 +145,8 @@
           "close_level": 61503.5,
           "profit": 875.0,
           "currency": "JPY",
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "profit_usd": 5.435660417210233
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -166,7 +170,8 @@
           "close_level": 61641.0,
           "profit": 8925.0,
           "currency": "JPY",
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "profit_usd": 55.44373625554438
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -190,11 +195,37 @@
           "close_level": 61646.0,
           "profit": -175.0,
           "currency": "JPY",
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "profit_usd": -1.0871320834420466
         },
         "stop_level": 61381.243004416414,
         "profit_level": 62010.513991167165,
         "dealReference": "o_710f096e-1f7c-49b0-89d1-6e96ac8af039"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-03T06:42:53.641329+00:00",
+      "candle_time": "2026-12-03T06:15:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 61591.0,
+      "signal": "BUY_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "news_risk": null,
+      "execution": {
+        "action": "ROLLED",
+        "direction": "BUY",
+        "closed_deal_id": "00000000-786e-3afd-043a-58240055311e",
+        "closed_result": {
+          "close_level": 61691.0,
+          "profit": 2450.0,
+          "currency": "JPY",
+          "status": "ACCEPTED",
+          "profit_usd": 15.219849168188652
+        },
+        "stop_level": 61381.243004416414,
+        "profit_level": 62010.513991167165,
+        "dealReference": "o_9fcac394-4988-4296-a64e-5002bf32ee22"
       }
     }
   ]
