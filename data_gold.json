@@ -1,0 +1,22 @@
+{
+  "generated_at_utc": "2026-12-03T06:48:03.100227+00:00",
+  "signals": [
+    {
+      "timestamp_utc": "2026-12-03T06:48:01.059224+00:00",
+      "candle_time": "2026-12-03T06:30:00+00:00",
+      "epic": "GOLD",
+      "timeframe": "MINUTE_15",
+      "close": 3681.75,
+      "signal": "BUY_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "news_risk": null,
+      "execution": {
+        "action": "OPENED",
+        "direction": "BUY",
+        "stop_level": 3666.1416797326488,
+        "profit_level": 3712.9666405347025,
+        "dealReference": "o_5df25c49-c20d-4925-8961-6f8edc104fff"
+      }
+    }
+  ]
+}

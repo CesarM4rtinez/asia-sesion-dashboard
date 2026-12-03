@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Bot — Panel de control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"
+        onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js';document.head.appendChild(s);"></script>
+<style>
+  /* Theme plan: deep-space HUD. Dual accent (cyan = info/brand,
+     violet = secondary) kept separate from semantic buy/sell/hold.
+     Orbitron for display numerals + section labels only; IBM Plex
+     Sans for reading text; IBM Plex Mono for every numeric value so
+     digits line up. Layout: status bar -> KPI grid -> chart ->
+     glossary -> history table. */
+  :root {
+    --bg: #05070d;
+    --bg-grid: #0a0e1a;
+    --surface: rgba(18, 23, 38, 0.72);
+    --surface-solid: #121726;
+    --border: #232a40;
+    --border-glow: rgba(0, 229, 255, 0.25);
+    --text: #e8ecf7;
+    --text-muted: #8893ac;
+    --cyan: #00e5ff;
+    --violet: #b24bf3;
+    --buy: #39ff88;
+    --sell: #ff3864;
+    --hold: #ffb648;
+    --font-display: "Orbitron", "IBM Plex Sans", sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(0,229,255,0.10), transparent 60%),
+      radial-gradient(ellipse 900px 600px at 100% 0%, rgba(178,75,243,0.10), transparent 60%),
+      repeating-linear-gradient(0deg, var(--bg-grid) 0, var(--bg-grid) 1px, transparent 1px, transparent 40px),
+      repeating-linear-gradient(90deg, var(--bg-grid) 0, var(--bg-grid) 1px, transparent 1px, transparent 40px),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+  }
+  a { color: var(--cyan); }
+  ::selection { background: rgba(0,229,255,0.25); }
+
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 70px; }
+
+  /* ---------- status bar ---------- */
+  .statusbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 18px rgba(0,229,255,0.45);
+  }
+  .brand h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: 18px;
+    letter-spacing: 0.04em; margin: 0; text-transform: uppercase;
+  }
+  .brand .meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px;
+    border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(6px);
+    color: var(--text-muted);
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--buy); box-shadow: 0 0 8px var(--buy); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .badge.demo { color: var(--hold); border-color: rgba(255,182,72,0.35); }
+
+  /* ---------- info tooltip ---------- */
+  .info {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 1px solid var(--text-muted); color: var(--text-muted);
+    font-size: 10px; font-family: var(--font-body); cursor: help; margin-left: 5px;
+    position: relative;
+  }
+  /* Tap-to-toggle (not :hover/:focus-only) so it never gets stuck open
+     on touch devices, which fake a hover state after a tap and have
+     no reliable way to "unhover". JS below adds/removes .is-open. */
+  .info.is-open::after {
+    content: attr(data-tip);
+    position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: 240px; white-space: normal;
+    background: var(--surface-solid); border: 1px solid var(--border-glow);
+    color: var(--text); font-size: 12px; line-height: 1.4;
+    padding: 8px 10px; border-radius: 8px; z-index: 20;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  @media (hover: hover) {
+    .info:hover::after {
+      content: attr(data-tip);
+      position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%);
+      width: max-content; max-width: 240px; white-space: normal;
+      background: var(--surface-solid); border: 1px solid var(--border-glow);
+      color: var(--text); font-size: 12px; line-height: 1.4;
+      padding: 8px 10px; border-radius: 8px; z-index: 20;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+  }
+
+  /* ---------- KPI grid ---------- */
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 22px;
+  }
+  @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 460px) { .kpis { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; backdrop-filter: blur(6px); position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet)); opacity: 0.6;
+  }
+  .kpi .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center;
+  }
+  .kpi .value {
+    font-family: var(--font-mono); font-size: 24px; font-weight: 600;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .kpi .sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; font-family: var(--font-mono);
+  }
+  .pill.buy { background: rgba(57,255,136,0.14); color: var(--buy); box-shadow: inset 0 0 0 1px rgba(57,255,136,0.3); }
+  .pill.sell { background: rgba(255,56,100,0.14); color: var(--sell); box-shadow: inset 0 0 0 1px rgba(255,56,100,0.3); }
+  .pill.hold { background: rgba(255,182,72,0.14); color: var(--hold); box-shadow: inset 0 0 0 1px rgba(255,182,72,0.3); }
+  .pill.off { background: rgba(136,147,172,0.14); color: var(--text-muted); box-shadow: inset 0 0 0 1px rgba(136,147,172,0.25); }
+
+  /* ---------- panels ---------- */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 20px; backdrop-filter: blur(6px);
+  }
+  .panel h2 {
+    font-family: var(--font-display); font-size: 13px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan);
+    margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h2 .line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-glow), transparent); }
+  #chart-wrap { height: 280px; }
+
+  /* ---------- glossary ---------- */
+  .glossary-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { .glossary-cols { grid-template-columns: 1fr; } }
+  .glossary-cols h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--violet); margin: 0 0 10px;
+  }
+  dl.glossary { margin: 0; }
+  dl.glossary dt {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--text);
+    margin-top: 10px;
+  }
+  dl.glossary dd { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ---------- table ---------- */
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; color: var(--text-muted); font-weight: 500; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody td {
+    padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    font-family: var(--font-mono);
+  }
+  tbody tr:hover { background: rgba(0,229,255,0.05); }
+  .empty-state { color: var(--text-muted); font-size: 14px; padding: 24px 0; text-align: center; }
+
+  footer { color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 24px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="statusbar">
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <h1>Gold Bot</h1>
+        <div class="meta" id="instrument-meta">Cargando…</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge demo">● Cuenta demo — sin dinero real</span>
+      <span class="badge"><span class="dot"></span><span id="updated-text">—</span></span>
+    </div>
+  </div>
+  <div style="margin: -0.5rem 0 1rem; font-size: 0.85rem;">
+    <a href="index.html" style="color: var(--cyan);">← Panel de Japan 225 (Asian Session Bot)</a>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Última señal
+        <span class="info" tabindex="0" data-tip="Lo que calculó la estrategia en la corrida más reciente: comprar, vender, o esperar sin operar.">i</span>
+      </div>
+      <div class="value" id="tile-signal">—</div>
+      <div class="sub" id="tile-signal-sub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Posición actual
+        <span class="info" tabindex="0" data-tip="La operación abierta en este momento en la cuenta demo, según el último registro que abrió o renovó una posición.">i</span>
+      </div>
+      <div class="value" id="tile-position">—</div>
+      <div class="sub" id="tile-position-sub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Precio de cierre
+        <span class="info" tabindex="0" data-tip="El precio de cierre de la última vela analizada (no es necesariamente el precio actual del mercado).">i</span>
+      </div>
+      <div class="value" id="tile-close">—</div>
+      <div class="sub" id="tile-close-sub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Operaciones ejecutadas
+        <span class="info" tabindex="0" data-tip="Cuántas veces el bot realmente abrió o renovó una posición (no cuenta las señales de espera).">i</span>
+      </div>
+      <div class="value" id="tile-trades">—</div>
+      <div class="sub" id="tile-trades-sub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Resultado acumulado
+        <span class="info" tabindex="0" data-tip="Suma de la ganancia/pérdida real que reportó capital.com en cada cierre registrado. Es el resultado de la cuenta demo, no una proyección.">i</span>
+      </div>
+      <div class="value" id="tile-pnl">—</div>
+      <div class="sub" id="tile-pnl-sub">—</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Precio y señales<span class="line"></span></h2>
+    <div id="chart-wrap"><canvas id="chart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Guía rápida — control 360<span class="line"></span></h2>
+    <div class="glossary-cols">
+      <div>
+        <h3>Fundamentos</h3>
+        <dl class="glossary">
+          <dt>Cuenta demo</dt>
+          <dd>Cuenta de práctica de capital.com con dinero simulado — ninguna operación aquí usa dinero real.</dd>
+          <dt>CFD</dt>
+          <dd>Contrato por diferencia: un instrumento que sigue el precio de un activo (como el oro) sin poseerlo directamente.</dd>
+          <dt>Señal</dt>
+          <dd>La recomendación que calcula la estrategia cada 15 minutos: comprar, vender, o esperar.</dd>
+          <dt>Stop loss / Take profit</dt>
+          <dd>Niveles de precio donde la posición se cierra sola: por pérdida máxima aceptada (stop) o por ganancia objetivo (take profit).</dd>
+          <dt>Riesgo</dt>
+          <dd>Cuánto se puede perder en una operación si llega al stop loss. Nunca se arriesga más de lo que el stop loss define.</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Técnico</h3>
+        <dl class="glossary">
+          <dt>EMA (9 / 21 / 200)</dt>
+          <dd>Promedios móviles exponenciales — suavizan el precio para ver la tendencia a distintos plazos.</dd>
+          <dt>RSI (14)</dt>
+          <dd>Índice de fuerza relativa — mide si el instrumento está sobrecomprado o sobrevendido, en una escala de 0 a 100.</dd>
+          <dt>ATR (14)</dt>
+          <dd>Rango verdadero promedio — mide qué tan volátil está el precio; se usa para calcular el stop loss y el take profit.</dd>
+          <dt>OPENED / ROLLED / REVERSED</dt>
+          <dd>Abrió una posición desde cero, la cerró y abrió otra en la misma dirección, o la cerró y abrió una en dirección contraria.</dd>
+          <dt>Pausado por noticia</dt>
+          <dd>Hay un evento económico de alto impacto (como una decisión de tasas) muy cerca en el tiempo. El bot no abre ni cierra nada hasta que pase, porque el precio puede saltar justo en ese momento.</dd>
+          <dt>Resultado</dt>
+          <dd>La ganancia o pérdida real que confirmó capital.com al cerrar esa posición, convertida a dólares con el tipo de cambio real del día de ese cierre. Es un dato de la cuenta demo, no una proyección ni un cálculo nuestro.</dd>
+          <dt>EPIC</dt>
+          <dd>El código interno con el que capital.com identifica cada instrumento (por ejemplo, GOLD o XAUUSD para el oro).</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Historial<span class="line"></span></h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th><th>Señal</th><th>Razón</th><th>Cierre</th><th>Ejecución</th><th>Detalle</th><th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state" hidden>Todavía no hay señales registradas. Esto se llena automáticamente cuando el bot corre.</div>
+    </div>
+  </div>
+
+  <footer>
+    Revisa data_gold.json cada 15 s, pero el bot solo escribe una lectura nueva cada 15 minutos (una por vela).<br>
+    Esto es una herramienta de monitoreo, no asesoría financiera — la estrategia puede perder dinero incluso en demo.
+  </footer>
+</div>
+
+<script>
+  const REASON_LABELS = {
+    trend_momentum_alignment: "Tendencia y momentum alineados",
+    missing_or_invalid_indicator: "Indicador faltante o inválido",
+    invalid_atr: "ATR inválido",
+    conditions_not_met: "Condiciones no cumplidas",
+  };
+
+  function signalPillClass(signal) {
+    if (signal === "BUY_CANDIDATE") return "buy";
+    if (signal === "SELL_CANDIDATE") return "sell";
+    return "hold";
+  }
+  function signalLabel(signal) {
+    if (signal === "BUY_CANDIDATE") return "COMPRA";
+    if (signal === "SELL_CANDIDATE") return "VENTA";
+    return "ESPERAR";
+  }
+  function dirPillClass(direction) {
+    if (direction === "BUY") return "buy";
+    if (direction === "SELL") return "sell";
+    return "off";
+  }
+  function executionInfo(execution) {
+    if (execution === "DISABLED") return { text: "Apagada", cls: "off", sub: "Solo registro, sin órdenes" };
+    if (!execution || typeof execution !== "object") return { text: "—", cls: "off", sub: "" };
+    const map = {
+      HELD_NO_SIGNAL: { text: "En espera", cls: "off", sub: "Sin acción" },
+      HELD_NEWS_RISK: { text: "Pausado por noticia", cls: "hold", sub: execution.evento || "" },
+      OPENED: { text: "Abierta", cls: dirPillClass(execution.direction), sub: execution.direction || "" },
+      ROLLED: { text: "Renovada", cls: dirPillClass(execution.direction), sub: execution.direction || "" },
+      REVERSED: { text: "Revertida", cls: dirPillClass(execution.opened_direction), sub: `${execution.closed_direction || "?"} → ${execution.opened_direction || "?"}` },
+    };
+    return map[execution.action] || { text: execution.action || "—", cls: "off", sub: "" };
+  }
+  // The result of the position that got closed THIS cycle (if any) --
+  // the real profit/loss capital.com confirmed, not an estimate.
+  function closedProfit(execution) {
+    if (!execution || typeof execution !== "object") return null;
+    const result = execution.closed_result;
+    if (!result || result.profit == null) return null;
+    return result;
+  }
+  function formatProfit(result) {
+    if (!result) return { text: "—", cls: "off" };
+    // El panel siempre muestra dolares. profit_usd lo calcula el bot
+    // con el tipo de cambio real del dia del cierre (ver src/fx.py);
+    // si por algo no se pudo convertir esa operacion puntual, se
+    // avisa en vez de mostrar un monto en otra moneda sin aclararlo.
+    if (result.profit_usd == null) {
+      return { text: `sin convertir (${fmtNum(result.profit)} ${result.currency || "?"})`, cls: "off" };
+    }
+    const sign = result.profit_usd >= 0 ? "+" : "";
+    return { text: `${sign}$${fmtNum(result.profit_usd)}`, cls: result.profit_usd >= 0 ? "buy" : "sell" };
+  }
+  function formatTime(iso) {
+    if (!iso) return "—";
+    return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+  function fmtNum(n) {
+    return Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+
+  // Walk backward to find the most recent record that actually opened
+  // or renewed a position — that's what's still running today, since
+  // every non-neutral signal closes-and-reopens (time-boxed design).
+  function currentPosition(signals) {
+    for (let i = signals.length - 1; i >= 0; i--) {
+      const ex = signals[i].execution;
+      if (ex && typeof ex === "object") {
+        if (ex.action === "OPENED" || ex.action === "ROLLED") {
+          return { direction: ex.direction, stop: ex.stop_level, take: ex.profit_level, at: signals[i].candle_time };
+        }
+        if (ex.action === "REVERSED") {
+          return { direction: ex.opened_direction, stop: ex.stop_level, take: ex.profit_level, at: signals[i].candle_time };
+        }
+      }
+    }
+    return null;
+  }
+
+  let chart;
+  function renderChart(signals) {
+    const wrap = document.getElementById("chart-wrap");
+    if (typeof Chart === "undefined") {
+      wrap.innerHTML = '<div class="empty-state">No se pudo cargar la librería de gráficos (Chart.js) desde su proveedor externo. Revisa tu conexión, un bloqueador de anuncios/rastreo, o un firewall que impida cdnjs.cloudflare.com, y recarga la página.</div>';
+      return;
+    }
+    if (!document.getElementById("chart")) {
+      wrap.innerHTML = '<canvas id="chart"></canvas>';
+    }
+    const labels = signals.map((s) => formatTime(s.candle_time));
+    const closes = signals.map((s) => s.close);
+    const buyColor = "#39ff88", sellColor = "#ff3864", holdColor = "#8893ac";
+    const pointColors = signals.map((s) =>
+      s.signal === "BUY_CANDIDATE" ? buyColor : s.signal === "SELL_CANDIDATE" ? sellColor : holdColor);
+
+    const ctx = document.getElementById("chart").getContext("2d");
+    const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+    gradient.addColorStop(0, "rgba(0,229,255,0.25)");
+    gradient.addColorStop(1, "rgba(0,229,255,0.01)");
+
+    // When a position is currently open, draw its stop-loss and
+    // take-profit as flat reference lines across the same time axis —
+    // these are the bot's own real levels, not a price forecast.
+    const pos = currentPosition(signals);
+    const datasets = [{
+      label: "Cierre",
+      data: closes,
+      borderColor: "#00e5ff",
+      backgroundColor: gradient,
+      fill: true,
+      tension: 0.3,
+      pointRadius: 3,
+      pointHoverRadius: 6,
+      pointBackgroundColor: pointColors,
+      pointBorderColor: pointColors,
+      borderWidth: 2,
+    }];
+    if (pos && pos.stop != null && pos.take != null) {
+      datasets.push({
+        label: "Take profit",
+        data: closes.map(() => pos.take),
+        borderColor: "#39ff88",
+        borderDash: [6, 4],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: false,
+      });
+      datasets.push({
+        label: "Stop loss",
+        data: closes.map(() => pos.stop),
+        borderColor: "#ff3864",
+        borderDash: [6, 4],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: false,
+      });
+    }
+    const data = { labels, datasets };
+    const options = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "nearest", intersect: false },
+      plugins: {
+        legend: {
+          display: Boolean(pos),
+          labels: { color: "#8893ac", boxWidth: 14, font: { size: 11 } },
+        },
+        tooltip: {
+          backgroundColor: "#121726", borderColor: "#232a40", borderWidth: 1,
+          titleColor: "#e8ecf7", bodyColor: "#e8ecf7", padding: 10, displayColors: false,
+          callbacks: {
+            label: (c) => {
+              const s = signals[c.dataIndex];
+              return [`Cierre: ${fmtNum(s.close)}`, `Señal: ${signalLabel(s.signal)}`];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { ticks: { color: "#8893ac", maxTicksLimit: 8 }, grid: { color: "rgba(35,42,64,0.6)" } },
+        y: { ticks: { color: "#8893ac" }, grid: { color: "rgba(35,42,64,0.6)" } },
+      },
+    };
+    if (chart) { chart.data = data; chart.options = options; chart.update(); }
+    else { chart = new Chart(ctx, { type: "line", data, options }); }
+  }
+
+  function renderKpis(signals) {
+    const last = signals[signals.length - 1];
+
+    document.getElementById("instrument-meta").textContent = last
+      ? `${last.epic} · velas de ${last.timeframe}`
+      : "Sin datos todavía";
+
+    const sigEl = document.getElementById("tile-signal");
+    sigEl.innerHTML = last ? `<span class="pill ${signalPillClass(last.signal)}">${signalLabel(last.signal)}</span>` : "—";
+    document.getElementById("tile-signal-sub").textContent = last ? (REASON_LABELS[last.reason] || last.reason) : "—";
+
+    const pos = currentPosition(signals);
+    const posEl = document.getElementById("tile-position");
+    posEl.innerHTML = pos ? `<span class="pill ${dirPillClass(pos.direction)}">${pos.direction}</span>` : `<span class="pill off">SIN POSICIÓN</span>`;
+    document.getElementById("tile-position-sub").textContent = pos
+      ? `stop ${fmtNum(pos.stop)} · take ${fmtNum(pos.take)}`
+      : "El bot está esperando una señal";
+
+    document.getElementById("tile-close").textContent = last ? fmtNum(last.close) : "—";
+    document.getElementById("tile-close-sub").textContent = last ? formatTime(last.candle_time) : "—";
+
+    const tradeActions = ["OPENED", "ROLLED", "REVERSED"];
+    const trades = signals.filter((s) => s.execution && typeof s.execution === "object" && tradeActions.includes(s.execution.action));
+    document.getElementById("tile-trades").textContent = trades.length;
+    document.getElementById("tile-trades-sub").textContent = `de ${signals.length} señales registradas`;
+
+    const closedTrades = signals
+      .map((s) => closedProfit(s.execution))
+      .filter((result) => result !== null);
+    const pnlEl = document.getElementById("tile-pnl");
+    const pnlSubEl = document.getElementById("tile-pnl-sub");
+    if (closedTrades.length === 0) {
+      pnlEl.textContent = "—";
+      pnlSubEl.textContent = "Todavía no hay cierres confirmados";
+    } else {
+      // Siempre en dolares, convertidos con el tipo de cambio real del
+      // dia de cada cierre (ver src/fx.py). Un cierre que no se pudo
+      // convertir queda fuera de la suma, no se fuerza a dolares.
+      const convertible = closedTrades.filter((r) => r.profit_usd != null);
+      const unconverted = closedTrades.length - convertible.length;
+      if (convertible.length === 0) {
+        pnlEl.textContent = "—";
+        pnlSubEl.textContent = "Sin conversión a dólares disponible todavía";
+      } else {
+        const total = convertible.reduce((sum, r) => sum + r.profit_usd, 0);
+        const sign = total >= 0 ? "+" : "";
+        pnlEl.innerHTML = `<span class="pill ${total >= 0 ? "buy" : "sell"}">${sign}$${fmtNum(total)}</span>`;
+        pnlSubEl.textContent = unconverted > 0
+          ? `sobre ${convertible.length} cierres (${unconverted} sin convertir) · cuenta demo`
+          : `sobre ${convertible.length} cierres · cuenta demo`;
+      }
+    }
+  }
+
+  function renderTable(signals) {
+    const body = document.getElementById("history-body");
+    const emptyState = document.getElementById("empty-state");
+    const rows = signals.slice().reverse().slice(0, 200);
+    if (rows.length === 0) { body.innerHTML = ""; emptyState.hidden = false; return; }
+    emptyState.hidden = true;
+    body.innerHTML = rows.map((s) => {
+      const exec = executionInfo(s.execution);
+      const profit = formatProfit(closedProfit(s.execution));
+      return `<tr>
+        <td>${formatTime(s.candle_time)}</td>
+        <td><span class="pill ${signalPillClass(s.signal)}">${signalLabel(s.signal)}</span></td>
+        <td>${REASON_LABELS[s.reason] || s.reason || "—"}</td>
+        <td>${fmtNum(s.close)}</td>
+        <td><span class="pill ${exec.cls}">${exec.text}</span></td>
+        <td>${exec.sub || "—"}</td>
+        <td><span class="pill ${profit.cls}">${profit.text}</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  async function load() {
+    try {
+      const res = await fetch("data_gold.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("No se pudo leer data_gold.json");
+      const payload = await res.json();
+      const signals = payload.signals || [];
+      try { renderKpis(signals); } catch (err) { console.error("renderKpis:", err); }
+      try { renderChart(signals); } catch (err) { console.error("renderChart:", err); }
+      try { renderTable(signals); } catch (err) { console.error("renderTable:", err); }
+      document.getElementById("updated-text").textContent = "actualizado " + formatTime(payload.generated_at_utc);
+    } catch (err) {
+      document.getElementById("updated-text").textContent = "sin conexión con data_gold.json";
+      console.error(err);
+    }
+  }
+
+  // Tap-to-toggle info icons: works the same on touch and mouse, and
+  // always has a clear way to close (tap again, tap elsewhere, Escape).
+  document.querySelectorAll(".info").forEach((icon) => {
+    icon.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = icon.classList.contains("is-open");
+      document.querySelectorAll(".info.is-open").forEach((el) => el.classList.remove("is-open"));
+      if (!wasOpen) icon.classList.add("is-open");
+    });
+  });
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".info.is-open").forEach((el) => el.classList.remove("is-open"));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".info.is-open").forEach((el) => el.classList.remove("is-open"));
+    }
+  });
+
+  // Polling faster than this doesn't get you newer data: the bot
+  // itself only writes a new reading every 15 minutes (one per
+  // candle). 15s just means the page notices that new reading sooner.
+  load();
+  setInterval(load, 15000);
+</script>
+</body>
+</html>
