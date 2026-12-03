@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T06:42:55.675585+00:00",
+  "generated_at_utc": "2026-12-03T12:46:25.874454+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T05:18:48.169720+00:00",
@@ -96,7 +96,7 @@
           "profit": -4200.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": -26.09117000260912
+          "profit_usd": -26.201200264507357
         },
         "stop_level": 61343.8262070785,
         "profit_level": 61950.347585842996,
@@ -121,7 +121,7 @@
           "profit": 1575.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 9.78418875097842
+          "profit_usd": 9.825450099190258
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -146,7 +146,7 @@
           "profit": 875.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 5.435660417210233
+          "profit_usd": 5.458583388439032
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -171,7 +171,7 @@
           "profit": 8925.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 55.44373625554438
+          "profit_usd": 55.67755056207813
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -196,7 +196,7 @@
           "profit": -175.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": -1.0871320834420466
+          "profit_usd": -1.0917166776878064
         },
         "stop_level": 61381.243004416414,
         "profit_level": 62010.513991167165,
@@ -221,11 +221,24 @@
           "profit": 2450.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 15.219849168188652
+          "profit_usd": 15.28403348762929
         },
         "stop_level": 61381.243004416414,
         "profit_level": 62010.513991167165,
         "dealReference": "o_9fcac394-4988-4296-a64e-5002bf32ee22"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-03T12:46:23.898939+00:00",
+      "candle_time": "2026-12-03T12:30:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 60663.5,
+      "signal": "NO_TRADE",
+      "reason": "conditions_not_met",
+      "news_risk": null,
+      "execution": {
+        "action": "HELD_NO_SIGNAL"
       }
     }
   ]
