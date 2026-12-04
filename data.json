@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T12:49:41.692477+00:00",
+  "generated_at_utc": "2026-12-04T08:16:31.506281+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T05:18:48.169720+00:00",
@@ -96,7 +96,7 @@
           "profit": -4200.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": -26.201200264507357
+          "profit_usd": -26.099763237862057
         },
         "stop_level": 61343.8262070785,
         "profit_level": 61950.347585842996,
@@ -121,7 +121,7 @@
           "profit": 1575.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 9.825450099190258
+          "profit_usd": 9.787411214198272
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -146,7 +146,7 @@
           "profit": 875.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 5.458583388439032
+          "profit_usd": 5.437450674554595
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -171,7 +171,7 @@
           "profit": 8925.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 55.67755056207813
+          "profit_usd": 55.46199688045687
         },
         "stop_level": 61291.8386205318,
         "profit_level": 61896.822758936396,
@@ -196,7 +196,7 @@
           "profit": -175.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": -1.0917166776878064
+          "profit_usd": -1.0874901349109192
         },
         "stop_level": 61381.243004416414,
         "profit_level": 62010.513991167165,
@@ -221,7 +221,7 @@
           "profit": 2450.0,
           "currency": "JPY",
           "status": "ACCEPTED",
-          "profit_usd": 15.28403348762929
+          "profit_usd": 15.224861888752868
         },
         "stop_level": 61381.243004416414,
         "profit_level": 62010.513991167165,
@@ -257,6 +257,33 @@
         "tipo": "BAJISTA",
         "desde": 60738.5,
         "hasta": 60783.5
+      },
+      "news_risk": null,
+      "execution": {
+        "action": "HELD_NO_SIGNAL"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-04T08:16:29.527268+00:00",
+      "candle_time": "2026-12-04T08:00:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 60216.0,
+      "signal": "NO_TRADE",
+      "reason": "htf_trend_conflict",
+      "htf_trend": {
+        "h1": "BAJISTA",
+        "daily": "ALCISTA"
+      },
+      "would_have_been": "SELL_CANDIDATE",
+      "previous_day": {
+        "high": 61878.5,
+        "low": 60551.0
+      },
+      "fair_value_gap": {
+        "tipo": "BAJISTA",
+        "desde": 60261.0,
+        "hasta": 60266.0
       },
       "news_risk": null,
       "execution": {
