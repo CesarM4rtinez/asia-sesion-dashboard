@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-09T04:58:18.691572+00:00",
+  "generated_at_utc": "2026-12-09T18:42:06.718882+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T06:48:01.059224+00:00",
@@ -392,6 +392,36 @@
         "stop_level": 3768.516900417593,
         "profit_level": 3812.2061991648134,
         "dealReference": "o_a28e059f-6527-4840-b525-db3ec3d47b14"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-09T18:42:04.939972+00:00",
+      "candle_time": "2026-12-09T18:15:00+00:00",
+      "epic": "GOLD",
+      "timeframe": "MINUTE_15",
+      "close": 3777.69,
+      "signal": "NO_TRADE",
+      "reason": "conditions_not_met",
+      "previous_day": {
+        "high": 3801.15,
+        "low": 3750.92
+      },
+      "fair_value_gap": {
+        "tipo": "BAJISTA",
+        "desde": 3777.73,
+        "hasta": 3780.7
+      },
+      "news_risk": {
+        "evento": "Decision de tasas de la Fed (FOMC)",
+        "pais": "USD",
+        "fecha_utc": "2026-12-09T19:00:00Z",
+        "minutos_restantes": 18
+      },
+      "execution": {
+        "action": "HELD_NEWS_RISK",
+        "evento": "Decision de tasas de la Fed (FOMC)",
+        "pais": "USD",
+        "minutos_restantes": 18
       }
     }
   ]
