@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-09T18:42:06.718882+00:00",
+  "generated_at_utc": "2026-12-10T07:55:53.382013+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T06:48:01.059224+00:00",
@@ -422,6 +422,33 @@
         "evento": "Decision de tasas de la Fed (FOMC)",
         "pais": "USD",
         "minutos_restantes": 18
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-10T07:55:51.858375+00:00",
+      "candle_time": "2026-12-10T07:30:00+00:00",
+      "epic": "GOLD",
+      "timeframe": "MINUTE_15",
+      "close": 3774.41,
+      "signal": "NO_TRADE",
+      "reason": "htf_trend_conflict",
+      "htf_trend": {
+        "h1": "ALCISTA",
+        "daily": "ALCISTA"
+      },
+      "would_have_been": "SELL_CANDIDATE",
+      "previous_day": {
+        "high": 3854.01,
+        "low": 3717.49
+      },
+      "fair_value_gap": {
+        "tipo": "ALCISTA",
+        "desde": 3791.43,
+        "hasta": 3795.06
+      },
+      "news_risk": null,
+      "execution": {
+        "action": "HELD_NO_SIGNAL"
       }
     }
   ]
