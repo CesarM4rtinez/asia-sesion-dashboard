@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-11T01:05:23.569173+00:00",
+  "generated_at_utc": "2026-12-11T16:23:55.521468+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T06:48:01.059224+00:00",
@@ -475,6 +475,32 @@
         "stop_level": 3690.5979352569425,
         "profit_level": 3641.164129486115,
         "dealReference": "o_596d500d-8949-4871-8bb3-2d77d4d8761e"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-11T16:23:54.022708+00:00",
+      "candle_time": "2026-12-11T16:00:00+00:00",
+      "epic": "GOLD",
+      "timeframe": "MINUTE_15",
+      "close": 3705.4,
+      "signal": "SELL_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "previous_day": {
+        "high": 3831.08,
+        "low": 3663.85
+      },
+      "fair_value_gap": {
+        "tipo": "BAJISTA",
+        "desde": 3714.73,
+        "hasta": 3717.87
+      },
+      "news_risk": null,
+      "execution": {
+        "action": "OPENED",
+        "direction": "SELL",
+        "stop_level": 3723.294465781607,
+        "profit_level": 3669.611068436787,
+        "dealReference": "o_0ef4fb18-af94-4b00-b803-073d3aebd183"
       }
     }
   ]
