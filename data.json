@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T19:23:54.356907+00:00",
+  "generated_at_utc": "2026-12-17T22:59:52.073227+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T05:18:48.169720+00:00",
@@ -1034,6 +1034,28 @@
         "tipo": "ALCISTA",
         "desde": 60795.0,
         "hasta": 60815.0
+      },
+      "news_risk": null,
+      "execution": {
+        "action": "HELD_NO_SIGNAL"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-17T22:59:49.358031+00:00",
+      "candle_time": "2026-12-17T22:30:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 60623.2,
+      "signal": "NO_TRADE",
+      "reason": "conditions_not_met",
+      "previous_day": {
+        "high": 58956.5,
+        "low": 56782.5
+      },
+      "fair_value_gap": {
+        "tipo": "BAJISTA",
+        "desde": 60810.0,
+        "hasta": 60842.5
       },
       "news_risk": null,
       "execution": {
