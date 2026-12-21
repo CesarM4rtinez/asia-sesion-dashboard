@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T21:05:17.094124+00:00",
+  "generated_at_utc": "2026-12-21T00:23:29.016699+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T06:48:01.059224+00:00",
@@ -1183,6 +1183,33 @@
         "tipo": "ALCISTA",
         "desde": 3657.21,
         "hasta": 3657.25
+      },
+      "news_risk": null,
+      "execution": {
+        "action": "HELD_NO_SIGNAL"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-21T00:23:27.868707+00:00",
+      "candle_time": "2026-12-21T00:00:00+00:00",
+      "epic": "GOLD",
+      "timeframe": "MINUTE_15",
+      "close": 3673.53,
+      "signal": "NO_TRADE",
+      "reason": "htf_trend_conflict",
+      "htf_trend": {
+        "h1": "ALCISTA",
+        "daily": "BAJISTA"
+      },
+      "would_have_been": "BUY_CANDIDATE",
+      "previous_day": {
+        "high": 3676.02,
+        "low": 3637.89
+      },
+      "fair_value_gap": {
+        "tipo": "ALCISTA",
+        "desde": 3658.57,
+        "hasta": 3664.96
       },
       "news_risk": null,
       "execution": {
