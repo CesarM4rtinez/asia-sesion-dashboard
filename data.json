@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T00:45:03.549608+00:00",
+  "generated_at_utc": "2026-12-30T07:22:48.262258+00:00",
   "signals": [
     {
       "timestamp_utc": "2026-12-03T05:18:48.169720+00:00",
@@ -2262,6 +2262,32 @@
         "stop_level": 60485.23357130088,
         "profit_level": 60862.23285739824,
         "dealReference": "o_119ba48b-2783-4f0a-afb0-3ee8e18fd9a1"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-30T07:22:45.695655+00:00",
+      "candle_time": "2026-12-30T07:00:00+00:00",
+      "epic": "J225",
+      "timeframe": "MINUTE_15",
+      "close": 60942.0,
+      "signal": "BUY_CANDIDATE",
+      "reason": "trend_momentum_alignment",
+      "previous_day": {
+        "high": 60950.9,
+        "low": 60277.8
+      },
+      "fair_value_gap": {
+        "tipo": "ALCISTA",
+        "desde": 60645.9,
+        "hasta": 60680.9
+      },
+      "news_risk": null,
+      "execution": {
+        "action": "OPENED",
+        "direction": "BUY",
+        "stop_level": 60796.07600619298,
+        "profit_level": 61233.84798761403,
+        "dealReference": "o_8a4644cf-96ef-42f1-872b-759532492498"
       }
     }
   ]
